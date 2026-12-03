@@ -51,10 +51,22 @@ O GitHub Actions compila o exemplo e a suíte de regressão com avisos tratados 
 - Validação de valores não finitos e prevenção de overflow de posição.
 - Demonstração no terminal.
 
+## Colisão contínua
+
+`sweptContact(moving, displacement, target)` encontra o primeiro contato
+entre duas hitboxes de um jogo durante o deslocamento de um quadro. O alvo
+permanece fixo. O retorno é uma fração de `0` a `1` (contato inicial e final,
+respectivamente) ou `std::nullopt` se não houver contato. Bordas e cantos
+contam como contato. O exemplo no terminal mostra uma peça rápida que
+cruza outra a `0.4` do quadro, embora não a toque no início nem no fim.
+
+A função não muda nenhuma posição e não calcula resposta física, rotação
+ou deformação. Deslocamentos não finitos e caixas inválidas são rejeitados.
+
 ## Organização
 
 - `core.hpp`: tipos reutilizáveis `Vector2` e `Entity`, independentes do executável.
-- `collision.hpp`: colisão 2D por retângulos alinhados aos eixos.
+- `collision.hpp`: colisão 2D discreta e contínua por retângulos alinhados aos eixos.
 - `main.cpp`: demonstração no terminal.
 - `tests/test_core.cpp`: testes que incluem diretamente o núcleo.
 
