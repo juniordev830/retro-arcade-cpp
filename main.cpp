@@ -17,6 +17,13 @@ int main() {
     player.update(0.16F);
     std::cout << "Updated position (0.16s dt): (" << player.position.x
               << ", " << player.position.y << ")\n";
+
+    const AABB2 movingTile(Vector2(0.0F, 0.0F), Vector2(1.0F, 1.0F));
+    const AABB2 fixedTile(Vector2(10.0F, 0.0F), Vector2(1.0F, 1.0F));
+    const auto contact = sweptContact(movingTile, Vector2(20.0F, 0.0F), fixedTile);
+    if (contact) {
+        std::cout << "First moving tile contact (frame fraction): " << *contact << "\n";
+    }
     return 0;
 }
 #endif

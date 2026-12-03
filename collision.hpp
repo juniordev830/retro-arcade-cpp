@@ -3,7 +3,9 @@
 
 #include "core.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <optional>
 #include <stdexcept>
 
 // Axis-aligned bounds described by a center point and half-extents.
@@ -45,5 +47,47 @@ struct AABB2 {
                dy <= static_cast<double>(halfExtents.y);
     }
 };
+
+
+// First contact in [0, 1] for a moving arcade hitbox and a fixed hitbox.
+// A missing result means there is no contact in this frame.
+inline std::optional<double> sweptContact(const AABB2& moving,
+                                         const Vector2& displacement,
+                                         const AABB2& target) {
+    if (!std::isfinite(displacement.x) || !std::isfinite(displacement.y)) {
+        throw std::invalid_argument("displacement must be finite");
+    }
+    // Members are public, so a caller may have modified either box.
+    const AABB2 first(moving.center, moving.halfExtents);
+    const AABB2 second(target.center, target.halfExtents);
+
+    double enter = 0.0;
+    double leave = 1.0;
+    const auto clipAxis = [&](double center, double fixedCenter,
+                              double reach, double delta) {
+        // Overlap requires the center difference to stay between ±reach.
+        const double relative = center - fixedCenter;
+        if (delta == 0.0) {
+            return std::abs(relative) <= reach;
+        }
+        double near = (-reach - relative) / delta;
+        double far = (reach - relative) / delta;
+        if (near > far) {
+            std::swap(near, far);
+        }
+        enter = std::max(enter, near);
+        leave = std::min(leave, far);
+        return enter <= leave;
+    };
+    if (!clipAxis(first.center.x, second.center.x,
+                  static_cast<double>(first.halfExtents.x) + second.halfExtents.x,
+                  displacement.x) ||
+        !clipAxis(first.center.y, second.center.y,
+                  static_cast<double>(first.halfExtents.y) + second.halfExtents.y,
+                  displacement.y)) {
+        return std::nullopt;
+    }
+    return enter;
+}
 
 #endif

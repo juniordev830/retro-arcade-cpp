@@ -148,5 +148,40 @@ int main() {
         Vector2(-std::numeric_limits<float>::max(), 0.0F), Vector2());
     assert(!farPositive.intersects(farNegative));
 
+    // A fast tile can cross completely between discrete frame checks.
+    const AABB2 tile(Vector2(0.0F, 0.0F), Vector2(1.0F, 1.0F));
+    const AABB2 obstacle(Vector2(10.0F, 0.0F), Vector2(1.0F, 1.0F));
+    const auto middle = sweptContact(tile, Vector2(20.0F, 0.0F), obstacle);
+    assert(middle && std::abs(*middle - 0.4) < 1e-12);
+    assert(!sweptContact(tile, Vector2(), obstacle));
+    assert(!sweptContact(tile, Vector2(7.0F, 0.0F), obstacle));
+    assert(!sweptContact(tile, Vector2(-20.0F, 0.0F), obstacle));
+    assert(sweptContact(tile, Vector2(8.0F, 0.0F), obstacle) == 1.0);
+    assert(sweptContact(obstacle, Vector2(-20.0F, 0.0F), tile) == middle);
+    assert(sweptContact(obstacle, Vector2(), obstacle) == 0.0);
+
+    // Both axes must overlap at the same instant; exact corner contact counts.
+    const AABB2 corner(Vector2(10.0F, 10.0F), Vector2(1.0F, 1.0F));
+    assert(!sweptContact(tile, Vector2(20.0F, 0.0F), corner));
+    assert(!sweptContact(tile, Vector2(20.0F, 12.0F), corner));
+    assert(sweptContact(tile, Vector2(20.0F, 20.0F), corner) == middle);
+
+    const AABB2 originPoint(Vector2(), Vector2{});
+    assert(sweptContact(originPoint, Vector2(maximum, 0.0F), farPositive) == 1.0);
+    assert(!sweptContact(farNegative, Vector2(maximum, 0.0F), farPositive));
+
+    rejected = false;
+    try {
+        sweptContact(tile, Vector2(std::numeric_limits<float>::infinity(), 0.0F), tile);
+    } catch (const std::invalid_argument&) { rejected = true; }
+    assert(rejected);
+
+    AABB2 invalidTile = tile;
+    invalidTile.halfExtents.x = -1.0F;
+    rejected = false;
+    try { sweptContact(tile, Vector2(), invalidTile); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    assert(rejected);
+
     return 0;
 }
