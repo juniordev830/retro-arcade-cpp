@@ -48,7 +48,8 @@ O GitHub Actions compila o exemplo e a suíte de regressão com avisos tratados 
 - Atualização de posição usando delta time.
 - Hitboxes `AABB2` para detectar sobreposição e verificar se um ponto está dentro de um retângulo.
 - Limites de colisão com centro finito e semiextensões não negativas.
-- Validação de valores não finitos e prevenção de overflow de posição.
+- Validação de entradas não finitas e prevenção de overflow na posição final.
+  O [cálculo intermediário](docs/specs/posicao-com-intermediario-amplo.md) usa precisão mais ampla antes de gravar as coordenadas.
 - Demonstração no terminal.
 
 ## Colisão contínua
