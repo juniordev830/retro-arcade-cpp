@@ -2,6 +2,7 @@
 #define RETRO_ARCADE_CORE_HPP
 
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -53,12 +54,15 @@ public:
             throw std::invalid_argument("position and velocity must be finite");
         }
 
-        const Vector2 nextPosition = position + Vector2(
-            velocity.x * deltaTime, velocity.y * deltaTime);
-        if (!std::isfinite(nextPosition.x) || !std::isfinite(nextPosition.y)) {
+        const double nextX = static_cast<double>(position.x) +
+                             static_cast<double>(velocity.x) * deltaTime;
+        const double nextY = static_cast<double>(position.y) +
+                             static_cast<double>(velocity.y) * deltaTime;
+        constexpr double limit = std::numeric_limits<float>::max();
+        if (std::abs(nextX) > limit || std::abs(nextY) > limit) {
             throw std::overflow_error("entity position overflowed");
         }
-        position = nextPosition;
+        position = Vector2(static_cast<float>(nextX), static_cast<float>(nextY));
     }
 };
 

@@ -60,6 +60,13 @@ int main() {
     assert(rejected);
     assert(overflow.position.x == std::numeric_limits<float>::max() / 2.0F);
 
+    // A displacement outside float can cancel with the initial position.
+    Entity cancelled("cancelled displacement", -maximum, maximum);
+    cancelled.velocity = Vector2(maximum, -maximum);
+    cancelled.update(2.0F);
+    assert(cancelled.position.x == maximum);
+    assert(cancelled.position.y == -maximum);
+
     // Zero time must preserve the current position, even with nonzero velocity.
     Entity stationary("stationary", -5.0F, 7.0F);
     stationary.velocity = Vector2(42.0F, -100.0F);
