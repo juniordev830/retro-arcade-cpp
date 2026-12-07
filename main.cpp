@@ -24,6 +24,11 @@ int main() {
     if (contact) {
         std::cout << "First moving tile contact (frame fraction): " << *contact << "\n";
     }
+    const auto meeting = sweptContact(movingTile, Vector2(6.0F, 0.0F),
+                                      fixedTile, Vector2(-10.0F, 0.0F));
+    if (meeting) {
+        std::cout << "Two moving tiles meet (frame fraction): " << *meeting << "\n";
+    }
     return 0;
 }
 #endif
