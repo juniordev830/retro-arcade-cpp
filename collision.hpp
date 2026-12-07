@@ -49,12 +49,14 @@ struct AABB2 {
 };
 
 
-// First contact in [0, 1] for a moving arcade hitbox and a fixed hitbox.
+// First contact in [0, 1] for two arcade hitboxes moving in the same frame.
 // A missing result means there is no contact in this frame.
 inline std::optional<double> sweptContact(const AABB2& moving,
                                          const Vector2& displacement,
-                                         const AABB2& target) {
-    if (!std::isfinite(displacement.x) || !std::isfinite(displacement.y)) {
+                                         const AABB2& target,
+                                         const Vector2& targetDisplacement) {
+    if (!std::isfinite(displacement.x) || !std::isfinite(displacement.y) ||
+        !std::isfinite(targetDisplacement.x) || !std::isfinite(targetDisplacement.y)) {
         throw std::invalid_argument("displacement must be finite");
     }
     // Members are public, so a caller may have modified either box.
@@ -79,15 +81,25 @@ inline std::optional<double> sweptContact(const AABB2& moving,
         leave = std::min(leave, far);
         return enter <= leave;
     };
+    // Subtract in double so equal-and-opposite float steps cannot overflow.
+    const double relativeX = static_cast<double>(displacement.x) - targetDisplacement.x;
+    const double relativeY = static_cast<double>(displacement.y) - targetDisplacement.y;
     if (!clipAxis(first.center.x, second.center.x,
                   static_cast<double>(first.halfExtents.x) + second.halfExtents.x,
-                  displacement.x) ||
+                  relativeX) ||
         !clipAxis(first.center.y, second.center.y,
                   static_cast<double>(first.halfExtents.y) + second.halfExtents.y,
-                  displacement.y)) {
+                  relativeY)) {
         return std::nullopt;
     }
     return enter;
+}
+
+// The three-argument API still treats the target as fixed.
+inline std::optional<double> sweptContact(const AABB2& moving,
+                                         const Vector2& displacement,
+                                         const AABB2& target) {
+    return sweptContact(moving, displacement, target, Vector2{});
 }
 
 #endif

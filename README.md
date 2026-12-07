@@ -61,6 +61,11 @@ respectivamente) ou `std::nullopt` se não houver contato. Bordas e cantos
 contam como contato. O exemplo no terminal mostra uma peça rápida que
 cruza outra a `0.4` do quadro, embora não a toque no início nem no fim.
 
+Quando as duas peças se movem no mesmo quadro, use
+`sweptContact(moving, displacement, target, targetDisplacement)`. O exemplo
+também mostra duas peças que se encontram a `0.5` do quadro.
+Veja os [critérios da sobrecarga](docs/specs/contato-duas-hitboxes-em-movimento.md).
+
 A função não muda nenhuma posição e não calcula resposta física, rotação
 ou deformação. Deslocamentos não finitos e caixas inválidas são rejeitados.
 

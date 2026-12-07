@@ -190,5 +190,27 @@ int main() {
     catch (const std::invalid_argument&) { rejected = true; }
     assert(rejected);
 
+    // Both pieces can move through the same frame without changing their boxes.
+    const auto meeting = sweptContact(tile, Vector2(6.0F, 0.0F),
+                                      obstacle, Vector2(-10.0F, 0.0F));
+    assert(meeting == 0.5);
+    assert(sweptContact(obstacle, Vector2(-10.0F, 0.0F),
+                        tile, Vector2(6.0F, 0.0F)) == meeting);
+    assert(!sweptContact(tile, Vector2(20.0F, 7.0F),
+                         obstacle, Vector2(20.0F, 7.0F)));
+    assert(sweptContact(tile, Vector2(20.0F, 0.0F), obstacle, Vector2()) == middle);
+    assert(sweptContact(tile, Vector2(-10.0F, 0.0F), tile, Vector2(10.0F, 0.0F)) == 0.0);
+    assert(tile.center.x == 0.0F && obstacle.center.x == 10.0F);
+
+    // Opposite finite float displacements can have a larger relative displacement.
+    assert(sweptContact(farNegative, Vector2(maximum, 0.0F),
+                        farPositive, Vector2(-maximum, 0.0F)) == 1.0);
+    rejected = false;
+    try {
+        sweptContact(tile, Vector2(), obstacle,
+                     Vector2(0.0F, std::numeric_limits<float>::quiet_NaN()));
+    } catch (const std::invalid_argument&) { rejected = true; }
+    assert(rejected);
+
     return 0;
 }
