@@ -29,6 +29,11 @@ int main() {
     if (meeting) {
         std::cout << "Two moving tiles meet (frame fraction): " << *meeting << "\n";
     }
+    const auto highlight = sweptContactWindow(movingTile, Vector2(20.0F, 0.0F), fixedTile);
+    if (highlight) {
+        std::cout << "Tile highlight window (frame fractions): "
+                  << highlight->enter << " to " << highlight->leave << "\n";
+    }
     return 0;
 }
 #endif

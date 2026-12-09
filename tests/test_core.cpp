@@ -212,5 +212,24 @@ int main() {
     } catch (const std::invalid_argument&) { rejected = true; }
     assert(rejected);
 
+    // The full interval lets a toy tile highlight end when contact ends.
+    const auto crossing = sweptContactWindow(tile, Vector2(20.0F, 0.0F), obstacle);
+    assert(crossing && crossing->enter == *middle && std::abs(crossing->leave - 0.6) < 1e-12);
+    const auto movingWindow = sweptContactWindow(tile, Vector2(6.0F, 0.0F),
+                                                  obstacle, Vector2(-10.0F, 0.0F));
+    assert(movingWindow && movingWindow->enter == 0.5 && movingWindow->leave == 0.75);
+
+    const AABB2 edge(Vector2(2.0F, 0.0F), Vector2(1.0F, 1.0F));
+    const auto apart = sweptContactWindow(tile, Vector2(-2.0F, 0.0F), edge);
+    assert(apart && apart->enter == 0.0 && apart->leave == 0.0);
+    const auto entire = sweptContactWindow(tile, Vector2(), edge);
+    assert(entire && entire->enter == 0.0 && entire->leave == 1.0);
+    const AABB2 cornerOnly(Vector2(6.0F, 2.0F), Vector2(1.0F, 1.0F));
+    const auto instant = sweptContactWindow(tile, Vector2(8.0F, 8.0F), cornerOnly);
+    assert(instant && instant->enter == 0.5 && instant->leave == 0.5);
+    const auto frameEnd = sweptContactWindow(tile, Vector2(8.0F, 0.0F), obstacle);
+    assert(frameEnd && frameEnd->enter == 1.0 && frameEnd->leave == 1.0);
+    assert(!sweptContactWindow(tile, Vector2(7.0F, 0.0F), obstacle));
+
     return 0;
 }
