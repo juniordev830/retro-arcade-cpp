@@ -49,12 +49,15 @@ struct AABB2 {
 };
 
 
-// First contact in [0, 1] for two arcade hitboxes moving in the same frame.
-// A missing result means there is no contact in this frame.
-inline std::optional<double> sweptContact(const AABB2& moving,
-                                         const Vector2& displacement,
-                                         const AABB2& target,
-                                         const Vector2& targetDisplacement) {
+struct ContactWindow {
+    double enter;
+    double leave;
+};
+
+// Inclusive contact window in [0, 1] for two moving arcade tiles.
+inline std::optional<ContactWindow> sweptContactWindow(
+        const AABB2& moving, const Vector2& displacement,
+        const AABB2& target, const Vector2& targetDisplacement) {
     if (!std::isfinite(displacement.x) || !std::isfinite(displacement.y) ||
         !std::isfinite(targetDisplacement.x) || !std::isfinite(targetDisplacement.y)) {
         throw std::invalid_argument("displacement must be finite");
@@ -92,7 +95,21 @@ inline std::optional<double> sweptContact(const AABB2& moving,
                   relativeY)) {
         return std::nullopt;
     }
-    return enter;
+    return ContactWindow{enter, leave};
+}
+
+inline std::optional<ContactWindow> sweptContactWindow(
+        const AABB2& moving, const Vector2& displacement, const AABB2& target) {
+    return sweptContactWindow(moving, displacement, target, Vector2{});
+}
+
+// Preserve the original first-contact query on the same calculation.
+inline std::optional<double> sweptContact(const AABB2& moving,
+                                         const Vector2& displacement,
+                                         const AABB2& target,
+                                         const Vector2& targetDisplacement) {
+    const auto window = sweptContactWindow(moving, displacement, target, targetDisplacement);
+    return window ? std::optional<double>{window->enter} : std::nullopt;
 }
 
 // The three-argument API still treats the target as fixed.

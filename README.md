@@ -66,6 +66,12 @@ Quando as duas peças se movem no mesmo quadro, use
 também mostra duas peças que se encontram a `0.5` do quadro.
 Veja os [critérios da sobrecarga](docs/specs/contato-duas-hitboxes-em-movimento.md).
 
+Para animar o destaque de peças durante todo o contato, use
+`sweptContactWindow(...)` com os mesmos argumentos. O retorno contém início
+e fim inclusivos (`enter` e `leave`) na fração do quadro. Tocadas isoladas
+têm início igual ao fim. A [especificação](docs/specs/janela-de-contato.md)
+detalha os limites e a compatibilidade da consulta de primeiro contato.
+
 A função não muda nenhuma posição e não calcula resposta física, rotação
 ou deformação. Deslocamentos não finitos e caixas inválidas são rejeitados.
 
