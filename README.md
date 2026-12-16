@@ -26,6 +26,27 @@ g++ -std=c++17 -Wall -Wextra -pedantic main.cpp -o arcade_engine.exe
 .\arcade_engine.exe
 ```
 
+### O que conferir na primeira execução
+
+O programa executa uma demonstração determinística e encerra; não abre uma
+janela nem espera comandos. Use estes trechos da saída como referência:
+
+```text
+Ship overlaps asteroid: yes
+Initial position: (100, 100)
+Updated position (0.16s dt): (108, 96.8)
+First moving tile contact (frame fraction): 0.4
+Two moving tiles meet (frame fraction): 0.5
+Tile highlight window (frame fractions): 0.4 to 0.6
+```
+
+A primeira linha mede sobreposição na posição inicial, não depois da
+atualização. A posição seguinte resulta de somar a velocidade `(50, -20)`
+multiplicada por 0,16 s. Já os três valores do exemplo de colisão são
+frações de um quadro, não segundos: a última linha indica que o destaque
+pode ficar ativo dos 40% aos 60% do quadro, incluindo as duas bordas.
+Esses exemplos usam peças fictícias e não simulam resposta à colisão.
+
 ## Testes
 
 Os testes cobrem soma e magnitude vetorial (incluindo valores grandes que podem causar overflow intermediário), atualização de posição, rejeição de delta time inválido, prevenção de overflow e colisões AABB: sobreposição, contato pelas bordas, separação, contenção de pontos, limites extremos e entradas inválidas.
