@@ -103,6 +103,33 @@ ou deformação. Deslocamentos não finitos e caixas inválidas são rejeitados.
 - `main.cpp`: demonstração no terminal.
 - `tests/test_core.cpp`: testes que incluem diretamente o núcleo.
 
+## Mapa de arquitetura
+
+```mermaid
+flowchart TD
+  subgraph front["Consumidores"]
+    Demo("Demo no terminal<br/>main.cpp")
+    Testes("Testes de regressão<br/>tests/test_core.cpp")
+  end
+  subgraph dominio["Biblioteca C++17"]
+    Colisao("Hitboxes e contato contínuo<br/>collision.hpp")
+    Movimento("Vetores e posição<br/>core.hpp")
+  end
+  Demo -->|demonstra contato| Colisao
+  Demo -->|atualiza entidade| Movimento
+  Testes -->|verificam AABB e janelas| Colisao
+  Testes -->|verificam vetores e atualização| Movimento
+  Colisao -->|utiliza Vector2| Movimento
+  class Demo entrada
+  class Colisao,Movimento regras
+  class Testes teste
+  classDef entrada fill:#dceafb,stroke:#456d91,color:#122337
+  classDef regras fill:#dfefe5,stroke:#41715a,color:#153224
+  classDef teste fill:#f5e9d4,stroke:#80663d,color:#332710
+```
+
+A [demonstração](main.cpp) usa o [núcleo de movimento](core.hpp) e as [regras de colisão](collision.hpp), verificados em [testes de regressão](tests/test_core.cpp). O código calcula contato, mas não aplica resposta física e não abre uma janela.
+
 ## Próximas melhorias
 
 - Expandir os testes para limites adicionais de vetores e cenários extremos de atualização.
