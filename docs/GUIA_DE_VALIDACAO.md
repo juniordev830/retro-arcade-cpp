@@ -16,7 +16,7 @@ Use dados fictícios e registre no PR o comando, ambiente e resultado observado.
 
 ## Casos de regressão a cobrir
 
-Testar delta time negativo, NaN e infinito, colisão somente por borda, magnitudes altas e atualização sem overflow.
+Testar delta time negativo, NaN e infinito, colisão somente por borda, magnitudes altas e atualização sem overflow. A normalização de NaN ou infinito deve lançar `std::invalid_argument`, enquanto vetor zero, valores grandes e subnormais finitos preservam o comportamento documentado.
 
 ## Limitações e próximo incremento
 

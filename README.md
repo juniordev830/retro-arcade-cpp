@@ -64,7 +64,7 @@ O GitHub Actions compila o exemplo e a suíte de regressão com avisos tratados 
 
 ## Conceitos implementados
 
-- Tipo `Vector2` com soma e cálculo de magnitude.
+- Tipo `Vector2` com soma, subtração, magnitude, distância e normalização. A normalização retorna o vetor zero para entrada zero e rejeita componentes NaN/infinito com `std::invalid_argument`; valores finitos grandes e subnormais são tratados com intermediário de precisão dupla.
 - Entidade com posição e velocidade.
 - Atualização de posição usando delta time.
 - Hitboxes `AABB2` para detectar sobreposição e verificar se um ponto está dentro de um retângulo.
@@ -115,7 +115,7 @@ flowchart TD
       end
       subgraph dominio["Biblioteca C++17"]
         Colisao("Hitboxes e contato contínuo<br/>collision.hpp")
-        Movimento("Vetores e posição<br/>core.hpp")
+        Movimento("Vetores, normalização e posição<br/>core.hpp")
       end
       Demo -->|demonstra contato| Colisao
       Demo -->|atualiza entidade| Movimento
@@ -153,3 +153,20 @@ Consulte o [guia técnico de validação](docs/GUIA_DE_VALIDACAO.md) antes de al
 Qual resultado o teste deve esperar ao encostar apenas nas bordas de duas caixas? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+## Distribuição local
+
+Este é um núcleo educacional de console, não um jogo gráfico completo.
+Não existem dependências de terceiros além da biblioteca padrão C++17.
+Nenhuma licença autoral explícita foi encontrada; autorização de redistribuição
+deve ser definida pelo proprietário antes de comercializar o código.
+Um snapshot reproduzível da revisão pode ser gerado com:
+
+```bash
+git archive --format=tar.gz --prefix=retro-arcade-cpp/ HEAD > retro-arcade-cpp.tar.gz
+sha256sum retro-arcade-cpp.tar.gz
+```
+
+O CI compila e executa a demonstração e os testes a partir da árvore original
+e do snapshot extraído, verificando dois arquivos gerados do mesmo commit.
+O pacote é de fontes: não inclui executáveis, ativos externos nem dependências.

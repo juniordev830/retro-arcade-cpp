@@ -33,6 +33,17 @@ int main() {
     assert(std::abs(unitTiny.x - diagonal) < 0.0001F);
     assert(std::abs(unitTiny.y - diagonal) < 0.0001F);
 
+    // Non-finite inputs cannot define a valid unit vector.
+    const float inf = std::numeric_limits<float>::infinity();
+    const float nan = std::numeric_limits<float>::quiet_NaN();
+    for (const Vector2& invalid : {Vector2(inf, 0.0F), Vector2(0.0F, -inf),
+                                  Vector2(nan, 1.0F), Vector2(1.0F, nan)}) {
+        bool invalidRejected = false;
+        try { invalid.normalized(); }
+        catch (const std::invalid_argument&) { invalidRejected = true; }
+        assert(invalidRejected);
+    }
+
     Entity entity("test", 1.0F, 2.0F);
     entity.velocity = Vector2(2.0F, -1.0F);
     entity.update(0.5F);

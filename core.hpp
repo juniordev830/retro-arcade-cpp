@@ -26,6 +26,9 @@ struct Vector2 {
     }
 
     Vector2 normalized() const {
+        if (!std::isfinite(x) || !std::isfinite(y)) {
+            throw std::invalid_argument("vector components must be finite");
+        }
         const double length = std::hypot(static_cast<double>(x), static_cast<double>(y));
         if (length == 0.0) return Vector2();
         return Vector2(static_cast<float>(x / length), static_cast<float>(y / length));
