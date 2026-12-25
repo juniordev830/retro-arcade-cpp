@@ -24,3 +24,16 @@ jobs:
         run: g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror tests/test_core.cpp -o test_core
       - name: Run regression tests
         run: ./test_core
+      - name: Build and verify reproducible source package
+        run: |
+          git archive --format=tar.gz --prefix=retro-arcade-cpp/ HEAD > /tmp/source-one.tar.gz
+          git archive --format=tar.gz --prefix=retro-arcade-cpp/ HEAD > /tmp/source-two.tar.gz
+          cmp /tmp/source-one.tar.gz /tmp/source-two.tar.gz
+          sha256sum /tmp/source-one.tar.gz
+          mkdir -p /tmp/retro-source
+          tar -xzf /tmp/source-one.tar.gz -C /tmp/retro-source
+          cd /tmp/retro-source/retro-arcade-cpp
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror main.cpp -o arcade_engine
+          ./arcade_engine
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror tests/test_core.cpp -o test_core
+          ./test_core
